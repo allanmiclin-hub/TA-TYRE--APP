@@ -1,7 +1,7 @@
 {
-  "name": "TA Tyre Shop App - Team Allan",
-  "short_name": "TA Tyre",
-  "description": "Team Allan Tyre Shop - Together We Rise",
+  "name": "TyreFlow App",
+  "short_name": "TyreFlow App",
+  "description": "TyreFlow App-Your Business in your hand",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
