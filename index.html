@@ -60,7 +60,7 @@ function getDayKey(r){if(r&&r.dayKey)return r.dayKey;let d=r&&(r.date||r.time||r
 function isToday(r){let k=getDayKey(r);return k===todayKey();}
 function displaySize(s){return s?String(s).replace("Ordinary:","").replace("Heavy Duty:","")+" inch":s;}
 function getT(o){if(o&&o.createdAt&&o.createdAt.seconds)return o.createdAt.seconds*1000;if(o&&o.createdAt&&typeof o.createdAt==="string")return Date.parse(o.createdAt)||0;let d=(o&&(o.date||o.time||o.createdAt))||'';let m=String(d).match(/(\d+)\/(\d+)\/(\d+).*?(\d+):(\d+):(\d+)/);if(m)return new Date(m[3],m[2]-1,m[1],m[4],m[5],m[6]).getTime();return Date.parse(d)||0;}
-function sortAll(){sales.sort((a,b)=>getT(b)-getT(a));services.sort((a,b)=>getT(b)-getT(a));expenses.sort((a,b)=>getT(b)-getT(a));stockIns.sort((a,b)=>getT(b)-getT(a));}
+function sortAll(){sales.sort((a,b)=>getT(b)-getT(a));services.sort((a,b)=>getT(b)-getT(a));expenses.sort((a,b)=>getT(b)-getT(a));stockIns.sort((a,b)=>getT(b)-getT(a));logs.sort((a,b)=>getT(b)-getT(a));}
 function isBoss(){let r=String(role||'').toLowerCase();return r==='boss'||r==='owner'||r==='admin'||r==='super'||r==='alain';}
 function isSec(){return role==='sec'||role==='Sec';}
 function getUserName(u){return (u&& (u.name||u.username||u.user||u.userName||u.fullName||''))||'';}
