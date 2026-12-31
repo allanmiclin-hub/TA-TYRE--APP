@@ -1,4 +1,4 @@
-const CACHE = 'ta-v124';
+const CACHE = 'ta-v125';
 const FILES = ['/', 'index.html', 'manifest.json'];
 self.addEventListener('install', e => {
   self.skipWaiting();
