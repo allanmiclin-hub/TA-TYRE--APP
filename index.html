@@ -118,7 +118,25 @@ function downloadReceiptProofById(id){let s=sales.find(x=>x.id===id);if(!s)retur
 function showUsers(){showPage('settings');}
 function showReports(){showPage('home');}
 function printDayReceipt(){window.print();}
-function viewClosedDay(i){let d=closedDays[i];alert(d.dayLabel+' - Total R'+d.total+' - '+d.salesCount+' sales + '+d.servicesCount+' services');}
+function viewClosedDay(i){
+  let d=closedDays[i];
+  if(!d) return;
+  let daySales = (d.sales && d.sales.length ? d.sales : sales.filter(s=>getDayKey(s)===d.dayKey));
+  let dayServs = (d.services && d.services.length ? d.services : services.filter(s=>getDayKey(s)===d.dayKey));
+  let esc = function(v){ return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); };
+  let sT = daySales.filter(s=>s.status!=='pending').reduce((a,b)=>a+(Number(b.price)||0),0);
+  let vT = dayServs.reduce((a,b)=>a+(Number(b.price)||0),0);
+  let cash = daySales.reduce((a,b)=>a+(Number(b.paid)||0),0) + dayServs.filter(s=>s.pay!=='Owe').reduce((a,b)=>a+(Number(b.price)||0),0);
+  let owes = daySales.reduce((a,b)=>a+(Number(b.owe)||0),0) + dayServs.filter(s=>s.pay==='Owe').reduce((a,b)=>a+(Number(b.price)||0),0);
+  let salesHtml = daySales.length ? daySales.map(s=>`<tr><td>${esc(s.customer||'Walk-in')}<br><small>${esc(s.phone||'')}</small></td><td>${esc(displaySize(s.size))} ${esc(s.brand||'')}<br><small>Qty: ${s.qty||1} | By: ${esc(s.by||'')} | ${esc(s.date||'')}</small></td><td>R${s.price||0}<br><small>Paid: R${s.paid||0} | Owes: R${s.owe||0} | ${esc(s.status||'')}</small></td></tr>`).join('') : '<tr><td colspan="3">No sales for this day</td></tr>';
+  let servHtml = dayServs.length ? dayServs.map(s=>`<tr><td>${esc(s.customer||'Walk-in')}<br><small>${esc(s.desc||'')}</small></td><td>${esc(s.type||'Service')}<br><small>By: ${esc(s.by||'')} | ${esc(s.date||'')}</small></td><td>R${s.price||0}<br><small>${esc(s.pay||'')}</small></td></tr>`).join('') : '<tr><td colspan="3">No services for this day</td></tr>';
+  openPDF('CLOSED DAY REPORT - '+(d.dayLabel||d.dayKey),
+  `<p><b>Date:</b> ${esc(d.dayLabel||d.dayKey)}<br><b>Closed:</b> ${esc(d.closedAt||'')} | <b>By:</b> ${esc(d.closedBy||'')}<br><b>Total:</b> R${d.total!=null?d.total:(sT+vT)} | <b>Sales:</b> R${sT} | <b>Services:</b> R${vT} | <b>Cash:</b> R${cash} | <b>Owes:</b> R${owes}</p>
+  <h3>SALE BOX - SALES (${daySales.length})</h3>
+  <table style="width:100%;border-collapse:collapse" border="1" cellpadding="6"><tr><th>Customer / Phone</th><th>Tyre / Brand</th><th>Price / Paid / Owes</th></tr>${salesHtml}</table>
+  <h3>SERVICES (${dayServs.length})</h3>
+  <table style="width:100%;border-collapse:collapse" border="1" cellpadding="6"><tr><th>Customer / Note</th><th>Service</th><th>Price / Pay</th></tr>${servHtml}</table>`);
+    }
 function installApp(){if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.then(()=>{deferredPrompt=null;});}else{alert('To Install: Chrome menu (3 dots) > Add to Home Screen / Install App');}}
 window.addEventListener('beforeinstallprompt',(e)=>{e.preventDefault();deferredPrompt=e;});
 function startListeners(){db.collection('tyreStockIn').where('groupId','==',currentGroup.id).onSnapshot(s=>{stockIns=s.docs.map(d=>({id:d.id,...d.data()}));render();});db.collection('tyreSales').where('groupId','==',currentGroup.id).onSnapshot(s=>{sales=s.docs.map(d=>({id:d.id,...d.data()}));render();});db.collection('tyreServices').where('groupId','==',currentGroup.id).onSnapshot(s=>{services=s.docs.map(d=>({id:d.id,...d.data()}));render();});db.collection('tyreExpenses').where('groupId','==',currentGroup.id).onSnapshot(s=>{expenses=s.docs.map(d=>({id:d.id,...d.data()}));render();});db.collection('tyreUsers').where('groupId','==',currentGroup.id).onSnapshot(s=>{users=s.docs.map(d=>({id:d.id,...d.data()}));render();});db.collection('tyreLogs').where('groupId','==',currentGroup.id).onSnapshot(s=>{logs=s.docs.map(d=>({id:d.id,...d.data()}));render();});db.collection('tyreDays').where('groupId','==',currentGroup.id).onSnapshot(s=>{closedDays=s.docs.map(d=>({id:d.id,...d.data()}));renderDayBoxes();});}
